@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10 Րոպեանոց Էլ․ Փոստ</title>
+    
+    <style>
+        /* CSS ոճերը մնում են նույնը */
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f7f6; color: #333; line-height: 1.6; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background-color: #ffffff; border-radius: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); overflow: hidden; }
+        header { background-color: #007bff; color: white; padding: 20px 30px; text-align: center; }
+        header h1 { margin: 0 0 10px; font-size: 1.8em; }
+        header p { margin: 0; opacity: 0.9; }
+        main { padding: 30px; }
+        hr { border: 0; height: 1px; background-color: #eee; margin: 30px 0; }
+        .email-control { text-align: center; }
+        #generate-btn { background-color: #28a745; color: white; border: none; padding: 12px 25px; font-size: 1.1em; font-weight: bold; border-radius: 5px; cursor: pointer; transition: background-color 0.3s; }
+        #generate-btn:hover { background-color: #218838; }
+        .email-display { margin-top: 20px; padding: 20px; background-color: #f9f9f9; border-radius: 8px; border: 1px solid #ddd; }
+        .email-address-wrapper { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+        #email-address { font-size: 1.2em; font-weight: bold; color: #0056b3; word-break: break-all; }
+        #copy-btn { background-color: #007bff; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+        #copy-btn:hover { background-color: #0056b3; }
+        .timer { margin-top: 15px; font-size: 1.1em; color: #d9534f; }
+        .timer #timer-display { font-weight: bold; }
+        .inbox-container { text-align: center; }
+        #refresh-btn { background-color: #6c757d; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin-bottom: 20px; }
+        #refresh-btn:disabled { background-color: #ccc; cursor: not-allowed; }
+        #inbox-list { min-height: 100px; border: 1px dashed #ccc; border-radius: 8px; padding: 15px; text-align: left; }
+        #inbox-list .placeholder { color: #888; text-align: center; }
+        .email-item { border-bottom: 1px solid #eee; padding: 15px; cursor: pointer; transition: background-color 0.2s; }
+        .email-item:hover { background-color: #f9f9f9; }
+        .email-item:last-child { border-bottom: none; }
+        .email-item strong { display: block; font-size: 1.1em; color: #0056b3; }
+        .email-item span { color: #555; font-size: 0.9em; }
+        .modal { position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; }
+        .modal-content { background-color: white; border-radius: 10px; padding: 25px; width: 90%; max-width: 600px; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2); animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .close-btn { float: right; font-size: 1.8em; font-weight: bold; cursor: pointer; color: #aaa; }
+        .close-btn:hover { color: #333; }
+        #modal-body { margin-top: 20px; max-height: 400px; overflow-y: auto; white-space: pre-wrap; word-wrap: break-word; }
+        footer { text-align: center; padding: 20px; background-color: #f9f9f9; color: #888; font-size: 0.9em; border-top: 1px solid #eee; }
+        @media (max-width: 600px) { body { padding: 10px; } main, header { padding: 20px; } header h1 { font-size: 1.5em; } .email-address-wrapper { flex-direction: column; gap: 15px; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📨 Ժամանակավոր 10 րոպեանոց Էլ․ Փոստ</h1>
+            <p>Ստացեք մեկանգամյա օգտագործման էլ․ հասցե, որն ինքնաոչնչանում է 10 րոպեից։</p>
+        </header>
+        <main>
+            <div class="email-control">
+                <button id="generate-btn">Ստեղծել նոր հասցե</button>
+                <div class="email-display" id="email-display-box" style="display:none;">
+                    <strong>Ձեր ժամանակավոր հասցեն՝</strong>
+                    <div class="email-address-wrapper">
+                        <span id="email-address"></span>
+                        <button id="copy-btn">Պատճենել</button>
+                    </div>
+                    <div class="timer">
+                        Ժամանակ է մնացել՝ <strong id="timer-display">10:00</strong>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="inbox-container">
+                <h2>📥 Ստացված նամակներ</h2>
+                <button id="refresh-btn" disabled>Թարմացնել</button>
+                <div id="inbox-list">
+                    <p class="placeholder">Այստեղ կհայտնվեն ձեր նամակները...</p>
+                </div>
+            </div>
+            <div id="email-content-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close-btn">&times;</span>
+                    <h3 id="modal-subject"></h3>
+                    <p><strong>Ուղարկող՝</strong> <span id="modal-from"></span></p>
+                    <hr>
+                    <div id="modal-body"></div>
+                </div>
+            </div>
+        </main>
+        <footer>
+            <p>© 2025 - Ժամանակավոր Փոստի Ծառայություն</p>
+        </footer>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM էլեմենտներ
+            const generateBtn = document.getElementById('generate-btn');
+            const emailDisplayBox = document.getElementById('email-display-box');
+            // ... (մնացած բոլոր DOM էլեմենտները նույնն են)
+            const emailAddressEl = document.getElementById('email-address');
+            const copyBtn = document.getElementById('copy-btn');
+            const timerDisplay = document.getElementById('timer-display');
+            const refreshBtn = document.getElementById('refresh-btn');
+            const inboxList = document.getElementById('inbox-list');
+            const placeholder = inboxList.querySelector('.placeholder');
+            const modal = document.getElementById('email-content-modal');
+            const closeModalBtn = document.querySelector('.close-btn');
+            const modalSubject = document.getElementById('modal-subject');
+            const modalFrom = document.getElementById('modal-from');
+            const modalBody = document.getElementById('modal-body');
+
+            let currentEmail = null;
+            let timerInterval = null;
+            let inboxCheckInterval = null;
+            let receivedEmailIds = new Set();
+
+            // *** Սա մեր սեփական միջնորդի հասցեն է, որը կստեղծի Netlify-ն ***
+            const API_BASE_URL = '/.netlify/functions/api'; 
+
+            // 1. Ստանալ նոր պատահական հասցե
+            const apiGenerateNewAddress = async () => {
+                const response = await fetch(`${API_BASE_URL}?action=genRandomMailbox&count=1`);
+                if (!response.ok) { throw new Error(`Network response was not ok: ${response.statusText}`); }
+                const data = await response.json();
+                return data[0]; 
+            };
+
+            // 2. Ստուգել ստացված նամակները
+            const apiCheckInbox = async (email) => {
+                if (!email) return [];
+                const [login, domain] = email.split('@');
+                const response = await fetch(`${API_BASE_URL}?action=getMessages&login=${login}&domain=${domain}`);
+                if (!response.ok) { throw new Error(`Network response was not ok: ${response.statusText}`); }
+                const data = await response.json();
+                return data; 
+            };
+
+            // 3. Կարդալ կոնկրետ նամակի պարունակությունը
+            const apiReadMessage = async (email, messageId) => {
+                const [login, domain] = email.split('@');
+                const response = await fetch(`${API_BASE_URL}?action=readMessage&login=${login}&domain=${domain}&id=${messageId}`);
+                if (!response.ok) { throw new Error(`Network response was not ok: ${response.statusText}`); }
+                const data = await response.json();
+                return data; 
+            };
+
+            // === Գործառույթները մնում են նույնը ===
+            generateBtn.addEventListener('click', async () => {
+                resetTimer();
+                receivedEmailIds.clear();
+                generateBtn.disabled = true;
+                generateBtn.textContent = 'Ստեղծվում է...';
+                try {
+                    const newEmail = await apiGenerateNewAddress();
+                    currentEmail = newEmail;
+                    emailAddressEl.textContent = currentEmail;
+                    emailDisplayBox.style.display = 'block';
+                    refreshBtn.disabled = false;
+                    inboxList.innerHTML = '';
+                    if (placeholder) {
+                        placeholder.style.display = 'block';
+                        inboxList.appendChild(placeholder);
+                    }
+                    startTimer(600);
+                    startInboxCheck();
+                    generateBtn.textContent = 'Ստեղծել այլ հասցե';
+                } catch (error) {
+                    console.error('Չհաջողվեց ստեղծել հասցե:', error);
+                    emailAddressEl.textContent = 'Սխալ տեղի ունեցավ։ Փորձեք նորից։';
+                    emailDisplayBox.style.display = 'block';
+                } finally {
+                    generateBtn.disabled = false;
+                }
+            });
+            // ... (մնացած բոլոր օգնական ֆունկցիաները մնում են նույնը)
+            copyBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(currentEmail).then(() => {
+                    copyBtn.textContent = 'Պատճենված է';
+                    setTimeout(() => { copyBtn.textContent = 'Պատճենել'; }, 2000);
+                });
+            });
+            function startTimer(duration) {
+                let timer = duration;
+                timerInterval = setInterval(() => {
+                    let minutes = parseInt(timer / 60, 10);
+                    let seconds = parseInt(timer % 60, 10);
+                    minutes = minutes < 10 ? "0" + minutes : minutes;
+                    seconds = seconds < 10 ? "0" + seconds : seconds;
+                    timerDisplay.textContent = minutes + ":" + seconds;
+                    if (--timer < 0) {
+                        resetTimer();
+                        emailAddressEl.textContent = 'Ժամանակը սպառվեց։ Ստեղծեք նորը։';
+                        currentEmail = null;
+                    }
+                }, 1000);
+            }
+            function resetTimer() {
+                clearInterval(timerInterval);
+                clearInterval(inboxCheckInterval);
+                timerDisplay.textContent = "10:00";
+                refreshBtn.disabled = true;
+            }
+            function startInboxCheck() {
+                checkInbox(); 
+                inboxCheckInterval = setInterval(checkInbox, 7000);
+            }
+            async function checkInbox() {
+                if (!currentEmail) return;
+                try {
+                    const newEmails = await apiCheckInbox(currentEmail);
+                    if (newEmails && newEmails.length > 0) {
+                        if (placeholder) { placeholder.style.display = 'none'; }
+                        newEmails.forEach(email => {
+                            if (!receivedEmailIds.has(email.id)) {
+                                receivedEmailIds.add(email.id);
+                                displayEmailInList(email);
+                            }
+                        });
+                    }
+                } catch (error) { console.error('Նամակները ստուգելիս սխալ:', error); }
+            }
+            function displayEmailInList(email) {
+                const emailItem = document.createElement('div');
+                emailItem.className = 'email-item';
+                emailItem.innerHTML = `<strong>${email.subject}</strong><span>Ուղարկող՝ ${email.from}</span>`;
+                emailItem.addEventListener('click', async () => {
+                    try {
+                        modalSubject.textContent = 'Բեռնվում է...';
+                        modalFrom.textContent = '';
+                        modalBody.textContent = 'Խնդրում ենք սպասել...';
+                        modal.style.display = 'flex';
+                        const fullMessage = await apiReadMessage(currentEmail, email.id);
+                        modalSubject.textContent = fullMessage.subject;
+                        modalFrom.textContent = fullMessage.from;
+                        modalBody.textContent = fullMessage.textBody || 'Նամակը բովանդակություն չունի';
+                    } catch (error) {
+                        console.error('Չհաջողվեց բացել նամակը:', error);
+                        modalBody.textContent = 'Նամակը բացելիս սխալ տեղի ունեցավ։';
+                    }
+                });
+                inboxList.prepend(emailItem);
+            }
+            refreshBtn.addEventListener('click', checkInbox);
+            closeModalBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+            window.addEventListener('click', (event) => {
+                if (event.target == modal) { modal.style.display = 'none'; }
+            });
+        });
+    </script>
+</body>
+</html>

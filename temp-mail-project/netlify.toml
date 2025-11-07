@@ -1,0 +1,14 @@
+[build]
+  functions = "netlify/functions"
+  publish = "." # Հիմնական կայքը գտնվում է գլխավոր թղթապանակում
+
+# Սա մեր ամենակարևոր կանոնն է
+[[redirects]]
+  # /api-ով սկսվող ցանկացած հարցում
+  from = "/.netlify/functions/api/*"
+  # Ուղարկել 1secmail-ին
+  to = "https://www.1secmail.com/api/v1/:splat"
+  # 200 նշանակում է, որ սա վերահղում չէ, այլ ուղղակի պատասխան
+  status = 200
+  # Այս տողը ավելացնում է CORS թույլտվությունները
+  force = true
